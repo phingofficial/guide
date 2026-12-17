@@ -51,6 +51,14 @@
                         <entry>No</entry>
                     </row>
                     <row>
+                        <entry><literal>responseProperty</literal></entry>
+                        <entry><literal role="type">String</literal></entry>
+                        <entry>Name of the property where the response body is stored. An already
+                            existing property will not be overwritten.</entry>
+                        <entry>n/a</entry>
+                        <entry>No</entry>
+                    </row>
+                    <row>
                         <entry><literal>authUser</literal></entry>
                         <entry><literal role="type">String</literal></entry>
                         <entry>The authentication user name</entry>
@@ -91,30 +99,60 @@
         <sect2>
             <title>Example</title>
             <programlisting language="xml">&lt;http-request url="http://my-production.example.com/check-deployment.php"/&gt;</programlisting>
-
             <para>Just perform a HTTP request to the given URL.</para>
             <programlisting language="xml">&lt;http-request
-   url="http://my-production.example.com/check-deployment.php"
-   responseRegex="/Heartbeat/"
-   verbose="true"
-   observerEvents="connect, disconnect"/&gt;</programlisting>
+    url="http://my-production.example.com/check-deployment.php"
+    responseRegex="/Heartbeat/"
+    verbose="true"
+    observerEvents="connect, disconnect"/&gt;</programlisting>
             <para>Perform a HTTP request to the given URL and matching the response against the
                 given regex pattern. Enable detailed logging and log only the specified
                 events.</para>
             <programlisting language="xml">&lt;http-request url="http://my-production.example.com/check-deployment.php"&gt;
-   &lt;header name="user-agent" value="Phing HttpRequestTask"/&gt;
- &lt;/http-request&gt;</programlisting>
+    &lt;header name="user-agent" value="Phing HttpRequestTask"/&gt;
+&lt;/http-request&gt;</programlisting>
             <para>Perform a HTTP request to the given URL. Setting request adapter to curl instead
                 of socket. Setting an additional header.</para>
             <programlisting language="xml">&lt;http-request
-            url="http://my-production.example.com/check-deployment.php"
-            verbose="true"
-            method="POST"&gt;
-              &lt;postparameter name="param1" value="value1" /&gt;
-              &lt;postparameter name="param2" value="value2" /&gt;
-            &lt;/http-request&gt;
-          </programlisting>
-          <para>Perform an HTTP POST request to the given URL. Setting POST request parameters to emulate form submission.</para>
+    url="http://my-production.example.com/check-deployment.php"
+    verbose="true"
+    method="POST"&gt;
+    &lt;postparameter name="param1" value="value1"/&gt;
+    &lt;postparameter name="param2" value="value2"/&gt;
+&lt;/http-request&gt;</programlisting>
+            <para>Perform an HTTP POST request to the given URL. Setting POST request parameters to
+                emulate form submission.</para>
+            <programlisting language="xml">&lt;http-request
+    url="http://my-production.example.com/api/users"
+    method="POST"&gt;
+    &lt;header name="content-type" value="application/json"/&gt;
+    &lt;postparameter name="username" value="foo"/&gt;
+    &lt;postparameter name="email" value="foo@example.com"/&gt;
+&lt;/http-request&gt;</programlisting>
+            <para>Perform an HTTP POST request to the given URL. Because of the
+                <literal>content-type</literal> header, the POST parameters are sent as the JSON
+                body <literal>{"username":"foo","email":"foo@example.com"}</literal>.</para>
+            <programlisting language="xml">&lt;http-request
+    url="http://my-production.example.com/api/users"
+    method="POST"
+    responseProperty="api.response"&gt;
+    &lt;header name="content-type" value="application/json"/&gt;
+    &lt;payload&gt;
+        {
+            "email": "foo@example.com",
+            "age": 42,
+            "active": true,
+            "roles": ["admin", "editor"],
+            "meta": {"source": "phing", "version": "${phing.version}"}
+        }
+    &lt;/payload&gt;
+&lt;/http-request&gt;
+&lt;echo&gt;${api.response}&lt;/echo&gt;</programlisting>
+            <para>Perform an HTTP POST request to the given URL sending an arbitrary JSON body, then
+                store the response body in the <literal>api.response</literal> property. Unlike
+                <literal>postparameter</literal>, the payload can hold numbers, booleans, arrays and
+                nested objects. Properties are expanded and surrounding whitespace is trimmed before
+                sending.</para>
         </sect2>
         <sect2 role="nestedtags">
             <title>Supported Nested Tags</title>
@@ -205,7 +243,13 @@
                 <listitem>
                     <para><literal>postparameter</literal></para>
                     <para>Used when performing a POST request. Contains <literal>name</literal> and
-                            <literal>value</literal> of a form field.</para>
+                            <literal>value</literal> of a form field. The parameters are sent
+                            URL-encoded, mimicking an HTML form submission. Use
+                            <literal>payload</literal> instead to have full control over the request
+                            body.</para>
+                    <para>If a <literal>content-type</literal> header with value
+                            <literal>application/json</literal> is set, the parameters are sent as a
+                            flat JSON object instead, e.g. <literal>{"param1":"value1"}</literal>.</para>
                     <table>
                         <title>Attributes</title>
                         <tgroup cols="5">
@@ -242,6 +286,41 @@
                         </tgroup>
                     </table>
                 </listitem>
+                <listitem>
+                    <para><literal>payload</literal></para>
+                    <para>Holds the raw request body, set as the text content of the tag. The text
+                            is sent as is, giving you full control over the HTTP body, regardless of
+                            the request method. Only one <literal>payload</literal> is allowed, and
+                            it cannot be combined with <literal>postparameter</literal>.</para>
+                    <table>
+                        <title>Attributes</title>
+                        <tgroup cols="5">
+                            <colspec colname="name" colnum="1" colwidth="1.5*"/>
+                            <colspec colname="type" colnum="2" colwidth="0.8*"/>
+                            <colspec colname="description" colnum="3" colwidth="3.5*"/>
+                            <colspec colname="default" colnum="4" colwidth="0.8*"/>
+                            <colspec colname="required" colnum="5" colwidth="1.2*"/>
+                            <thead>
+                                <row>
+                                    <entry>Name</entry>
+                                    <entry>Type</entry>
+                                    <entry>Description</entry>
+                                    <entry>Default</entry>
+                                    <entry>Required</entry>
+                                </row>
+                            </thead>
+                            <tbody>
+                                <row>
+                                    <entry><literal>trim</literal></entry>
+                                    <entry><literal role="type">Boolean</literal></entry>
+                                    <entry>Whether to remove leading and trailing whitespace from the body</entry>
+                                    <entry><literal>true</literal></entry>
+                                    <entry>No</entry>
+                                </row>
+                            </tbody>
+                        </tgroup>
+                    </table>
+                </listitem>
             </itemizedlist>
         </sect2>
         <sect2>
@@ -253,14 +332,12 @@
                 / <link linkend="VisualizerTask">VisualizerTask</link> by setting <literal>phing.http.*</literal>
                 properties.
             </para>
-            <programlisting role="xml"><![CDATA[
-<property name="phing.http.proxy" value="socks5://localhost:1080/"/>
+            <programlisting role="xml"><![CDATA[<property name="phing.http.proxy" value="socks5://localhost:1080/"/>
 <!-- This request will go through the default proxy -->
 <http-request url="http://example.com/foo"/>
 <http-request url="http://example.org/restricted" dir="./">
     <!-- This proxy will be used instead of the default one -->
     <config name="proxy" value="http://foo:bar@proxy.example.org:3128/"/>
-</http-request>
-            ]]></programlisting>
+</http-request>]]></programlisting>
         </sect2>
     </sect1>
