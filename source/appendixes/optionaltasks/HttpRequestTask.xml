@@ -292,6 +292,10 @@
                             is sent as is, giving you full control over the HTTP body, regardless of
                             the request method. Only one <literal>payload</literal> is allowed, and
                             it cannot be combined with <literal>postparameter</literal>.</para>
+                    <note>
+                        <para>When multiple <literal>payload</literal> tags are present, only the
+                                last one is used.</para>
+                    </note>
                     <table>
                         <title>Attributes</title>
                         <tgroup cols="5">
