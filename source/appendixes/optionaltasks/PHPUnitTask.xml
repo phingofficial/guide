@@ -8,6 +8,11 @@
         <para>
             <emphasis role="bold">NB:</emphasis> if you want to use the PHPUnit .phar file, please make sure you download the library version (<literal>phpunit-library.phar</literal>)
             and you set the <literal>pharlocation</literal> attribute!</para>
+        <para>
+            The task supports PHPUnit 9.6, 11.5, 12.5 and 13. With PHPUnit 11 and later, PHPUnit
+            extensions are not loaded, and custom formatters must override the methods that take
+            <literal>Phing\Task\Ext\PhpUnit\Result</literal> types instead of the PHPUnit 9
+            listener methods.</para>
         <table>
             <title>Attributes</title>
             <tgroup cols="5">
