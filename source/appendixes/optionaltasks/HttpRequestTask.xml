@@ -250,6 +250,11 @@
                     <para>If a <literal>content-type</literal> header with value
                             <literal>application/json</literal> is set, the parameters are sent as a
                             flat JSON object instead, e.g. <literal>{"param1":"value1"}</literal>.</para>
+                    <note>
+                        <para>This convenience behavior only works when the header name is exactly
+                            <literal>content-type</literal> and its value is exactly
+                            <literal>application/json</literal>, both case-sensitive.</para>
+                    </note>
                     <table>
                         <title>Attributes</title>
                         <tgroup cols="5">
